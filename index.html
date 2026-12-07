@@ -3,345 +3,650 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carlos · Portfolio</title>
+<title>Carlos — Portfolio</title>
+<meta name="description" content="Portfolio de Carlos: diseño de producto, envase y embalaje. ETSIADI, Universitat Politècnica de València.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@400..900&family=JetBrains+Mono:wght@300..700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: seguro y artesanal, como un estudiante de producto que enseña su mesa de trabajo.
-   IDEA: un pliego de cartón troquelado que se monta y desmonta mientras bajas.
-   PICTURE: miles de cubitos en 3D que forman caja → troquel → teclado → envase → palé → campo.
-   COLOUR and TYPE: kraft de cartón, tinta casi negra y magenta de línea de corte; Archivo ancho y estrecho.
-   LAYOUT: lienzo 3D fijo a pantalla completa, texto en columnas alternas encima; una barra de pliegue marca el avance. */
-:root{color-scheme:light dark;--bg:light-dark(#cdab7e,#15110d);--ink:light-dark(#1b1611,#f0e3cd);--soft:light-dark(#47372a,#b9a587);--cut:light-dark(#c4006a,#ff5aa8);--dot:light-dark(#1d1813,#e3c79d);--panel:light-dark(rgb(205 171 126/.8),rgb(21 17 13/.78));--line:light-dark(rgb(27 22 17/.35),rgb(240 227 205/.3))}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* VOICE: técnico y nocturno, como una pantalla de taller encendida a las dos de la mañana.
+   IDEA: un monitor CRT que enseña el trabajo: la imagen está hecha de teselas que se pueden romper.
+   PICTURE: retrato en mosaico 3D, paneles curvos de proyectos en un tambor, señal con glitch.
+   COLOUR and TYPE: negro, blanco hueso y un rojo de piloto REC; Doto de puntos + JetBrains Mono.
+   LAYOUT: lienzo WebGL fijo, HUD en las esquinas, texto en capas por encima. */
+:root{color-scheme:dark;--bg:#050505;--ink:#ecebe7;--dim:#8b8b86;--line:#262624;--acc:#ff3b2f}
 *{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
 html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;font-variation-settings:"wdth" 100;overflow-x:clip}
-body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;opacity:.22;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-h1,h2{font-weight:800;font-variation-settings:"wdth" 125;line-height:1.05;margin:0;text-wrap:balance}
-h2{font-size:clamp(32px,4.4vw,52px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.65 "JetBrains Mono",ui-monospace,monospace;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.d{font-family:Doto,"JetBrains Mono",monospace;font-weight:900;text-transform:uppercase;line-height:.92;letter-spacing:-.01em;margin:0;text-wrap:balance}
 a{color:inherit}
-:focus-visible{outline:2px solid var(--cut);outline-offset:3px}
+:focus-visible{outline:1px solid var(--acc);outline-offset:4px}
+@media (pointer:fine){body,a,button{cursor:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-#stage{position:fixed;inset:0;z-index:0}
-#stage canvas{display:block;width:100%;height:100%}
-#loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:var(--bg);transition:opacity .7s,visibility .7s}
-#loader.off{opacity:0;visibility:hidden}
-#loader p{margin:0;font-size:15px;color:var(--soft);display:flex;gap:12px;align-items:center}
-#loader i{width:46px;height:28px;border:1.5px dashed var(--ink);border-radius:2px;animation:fold 1.2s ease-in-out infinite alternate;transform-origin:left center}
-@keyframes fold{to{transform:perspective(120px) rotateY(-70deg)}}
-header{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px max(4vw,16px) 26px;pointer-events:none;background:linear-gradient(var(--bg) 60%,transparent)}
-header>*{pointer-events:auto}
-.logo{font-weight:800;font-variation-settings:"wdth" 125;font-size:19px;text-decoration:none}
-nav{display:flex;gap:6px;flex-wrap:wrap}
-nav a{text-decoration:none;font-size:15px;padding:10px 12px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px}
-nav a:hover{background:var(--line)}
-.rail{position:fixed;right:max(2vw,14px);top:50%;transform:translateY(-50%);z-index:20;display:grid;justify-items:center;gap:12px}
-.rail .track{width:2px;height:34vh;background:repeating-linear-gradient(var(--ink) 0 6px,transparent 6px 11px);position:relative;opacity:.8}
-.rail .fill{position:absolute;inset:0 0 auto;height:0;background:var(--cut)}
-.rail span{writing-mode:vertical-rl;font-size:13px;color:var(--soft)}
-@media(max-width:760px){.rail{display:none}nav a{padding:10px 8px;font-size:14px}}
+#pre{position:fixed;inset:0;z-index:90;background:var(--bg);display:grid;place-items:center;padding:24px;transition:clip-path 1s cubic-bezier(.75,0,.2,1)}
+#pre.out{clip-path:inset(0 0 100% 0)}
+.pre-in{width:min(560px,100%)}
+.count{font-size:clamp(96px,20vw,220px)}
+#boot{font-size:12px;line-height:1.9;color:var(--dim);margin:18px 0 22px;min-height:9.5em;white-space:pre-wrap}
+.bar{height:2px;background:var(--line)}.bar i{display:block;height:100%;width:0;background:var(--ink)}
+#gl{position:fixed;inset:0;z-index:0}
+#gl canvas{display:block;width:100%;height:100%}
+.fx{position:fixed;inset:0;z-index:50;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px)}
+.hud{position:fixed;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px max(3vw,16px);font-size:12px;pointer-events:none}
+.hud a,.hud button{pointer-events:auto}
+.top{top:0}.bot{bottom:0;color:var(--dim)}
+.logo{font-size:24px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+nav{display:flex;gap:clamp(12px,2.4vw,28px)}
+nav a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center;letter-spacing:.06em}
+.rec{display:inline-block;width:7px;height:7px;background:var(--acc);margin-right:8px;vertical-align:1px;animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.mk{position:fixed;z-index:40;width:13px;height:13px;pointer-events:none}
+.mk::before,.mk::after{content:"";position:absolute;background:#5d5d59}
+.mk::before{left:6px;top:0;width:1px;height:13px}.mk::after{top:6px;left:0;height:1px;width:13px}
+.mk.a{top:84px;left:max(3vw,16px)}.mk.b{top:84px;right:max(3vw,16px)}.mk.c{bottom:58px;left:max(3vw,16px)}.mk.e{bottom:58px;right:max(3vw,16px)}
+#cur{position:fixed;left:0;top:0;z-index:95;pointer-events:none;mix-blend-mode:difference}
+#cur i{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border:1px solid #fff;border-radius:50%;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+#cur::before,#cur::after{content:"";position:absolute;background:#fff}
+#cur::before{width:1px;height:7px;left:0;top:-3px}#cur::after{height:1px;width:7px;top:0;left:-3px}
+#cur.on i{transform:scale(1.9)}
+#cur b{position:absolute;left:20px;top:12px;font-size:10px;font-weight:400;color:#fff;white-space:nowrap}
+@media (pointer:coarse){#cur{display:none}}
+@media(max-width:760px){.mk,.bot .mid{display:none}.logo{font-size:20px}nav a{font-size:11px}}
 </style>
-<div id="loader" aria-hidden="true"><p><i></i>Montando la caja…</p></div>
-<div id="stage" aria-hidden="true"></div>
-<header>
-  <a class="logo" href="#inicio" data-go>Carlos</a>
-  <nav aria-label="Secciones">
-    <a href="#sobre-mi" data-go>Sobre mí</a>
-    <a href="#proyectos" data-go>Proyectos</a>
-    <a href="#contacto" data-go>Contacto</a>
-  </nav>
+<div id="pre" aria-hidden="true"><div class="pre-in"><div class="d count" id="count">000</div><div id="boot"></div><div class="bar"><i id="barI"></i></div></div></div>
+<div id="gl" aria-hidden="true"></div>
+<div class="fx" aria-hidden="true"></div>
+<header class="hud top">
+  <a class="d logo" href="#inicio" data-scr>CARLOS</a>
+  <nav aria-label="Secciones"><a href="#sobre-mi" data-scr>SOBRE MÍ</a><a href="#proyectos" data-scr>PROYECTOS</a><a href="#contacto" data-scr>CONTACTO</a></nav>
 </header>
-<div class="rail" aria-hidden="true"><div class="track"><div class="fill" id="fill"></div></div><span id="railLabel">Inicio</span></div>
+<div class="hud bot" aria-hidden="true"><span><span class="rec"></span><span id="clock">VLC --:--:--</span></span><span class="mid" id="sect">00 — INICIO</span><span id="pct">SCROLL 000%</span></div>
+<span class="mk a"></span><span class="mk b"></span><span class="mk c"></span><span class="mk e"></span>
+<div id="cur" aria-hidden="true"><i></i><b id="curTxt">0.50 0.50</b></div>
 
 <style>
 main{position:relative;z-index:2}
-.sec{min-height:100svh;display:grid;align-items:center;padding:110px max(6vw,18px) 80px}
-.card{max-width:470px}
-.sec.r .card{justify-self:end}
-.kicker{font-size:14px;color:var(--soft);margin:0 0 14px;display:flex;gap:10px;align-items:center}
-.kicker::before{content:"";width:26px;border-top:1.5px dashed var(--cut)}
-.card p{font-size:17px;margin:18px 0 0;max-width:62ch}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding:0;list-style:none}
-.tags li{font-size:14px;padding:5px 12px;border:1.5px solid var(--ink);border-radius:999px}
-.hero{align-items:end;padding-bottom:9vh}
-.hero h1{font-size:clamp(76px,17vw,250px);letter-spacing:-.02em;line-height:.88}
-.hero .lede{font-size:clamp(17px,1.6vw,21px);max-width:30ch;margin:22px 0 0;font-variation-settings:"wdth" 90}
-.hero .note{font-size:13px;color:var(--soft);margin:14px 0 0}
-.cue{position:absolute;right:max(6vw,18px);bottom:9vh;font-size:14px;color:var(--soft);display:flex;align-items:center;gap:10px}
-.cue b{display:block;width:1.5px;height:44px;background:linear-gradient(var(--cut) 50%,transparent 50%);background-size:100% 200%;animation:drip 1.6s linear infinite}
-@keyframes drip{from{background-position:0 100%}to{background-position:0 -100%}}
-.steps{list-style:none;padding:0;margin:22px 0 0;display:grid;gap:14px}
-.steps li{display:grid;grid-template-columns:28px 1fr;gap:12px;font-size:16px}
-.steps li::before{content:"";width:22px;height:22px;margin-top:2px;border:1.5px dashed var(--ink);border-radius:3px}
-.steps strong{display:block}
-.contact{text-align:center;align-items:start;padding-top:22vh}
-.contact .card{max-width:620px;justify-self:center}
-.contact .kicker{justify-content:center}
-.mail{display:inline-block;margin-top:26px;font-size:clamp(22px,3.2vw,36px);font-weight:700;font-variation-settings:"wdth" 110;text-decoration-color:var(--cut);text-underline-offset:8px;text-decoration-thickness:2px;overflow-wrap:anywhere}
-.links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:22px}
-.links a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border:1.5px solid var(--ink);border-radius:999px;text-decoration:none;font-size:15px}
-.links a:hover{background:var(--ink);color:var(--bg)}
-footer{position:relative;z-index:2;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:22px max(6vw,18px);font-size:13px;color:var(--soft);border-top:1.5px dashed var(--line)}
+.k{font-size:12px;letter-spacing:.08em;color:var(--dim);margin:0 0 16px}
+.sec{position:relative;min-height:100svh;display:grid;padding:120px max(5vw,20px) 96px}
+#inicio{align-content:end}
+#inicio h1{font-size:clamp(88px,15.5vw,236px)}
+.sub{font-size:12px;line-height:1.9;letter-spacing:.06em;color:var(--dim);margin:22px 0 0}
+.cue{position:absolute;right:max(5vw,20px);bottom:96px;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:12px;letter-spacing:.06em}
+.cue i{width:1px;height:48px;background:linear-gradient(var(--ink) 50%,transparent 50%);background-size:100% 200%;animation:drop 1.4s linear infinite}
+@keyframes drop{from{background-position:0 100%}to{background-position:0 -100%}}
+.about{min-height:130svh;align-content:center}
+.about .col{justify-self:end;width:min(480px,100%)}
+.about h2{font-size:clamp(44px,5.6vw,80px);margin-bottom:24px}
+.about p{color:#cfcfca;margin:0 0 14px}
+.facts{margin:28px 0 0;border-top:1px solid var(--line)}
+.facts div{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.facts dt{color:var(--dim)}.facts dd{margin:0}
 @media(max-width:760px){
-  .sec:not(.hero):not(.contact){align-items:end;padding-bottom:7vh}
-  .sec:not(.hero):not(.contact) .card{justify-self:stretch;max-width:none;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:20px;border-radius:14px}
-  .cue{display:none}
-  .contact{padding-top:16vh}
+  #inicio{padding-bottom:84px}.cue{display:none}
+  .about{align-content:end}
+  .about .col{background:rgba(5,5,5,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:22px;border:1px solid var(--line)}
+  .facts div{grid-template-columns:110px 1fr}
 }
 </style>
 <main>
-  <section class="sec hero" id="inicio" data-label="Inicio">
+  <section class="sec" id="inicio" data-n="00 — INICIO">
     <div>
-      <h1>Carlos</h1>
-      <p class="lede">Diseño objetos que se pliegan, se montan y llegan enteros a su destino.</p>
-      <p class="note">Textos de ejemplo: cámbialos por los tuyos.</p>
+      <p class="k">PORTFOLIO — CURSO 2026/27</p>
+      <h1 class="d" data-scr>CARLOS</h1>
+      <p class="sub">DISEÑO DE PRODUCTO<br>ENVASE Y EMBALAJE<br>ETSIADI · UPV</p>
     </div>
-    <div class="cue"><b></b>Desliza</div>
+    <div class="cue">SCROLL<i></i></div>
   </section>
 
-  <section class="sec" id="sobre-mi" data-label="Sobre mí">
-    <div class="card">
-      <p class="kicker">Sobre mí</p>
-      <h2>Del plano al objeto.</h2>
+  <section class="sec about" id="sobre-mi" data-n="01 — SOBRE MÍ">
+    <div class="col">
+      <p class="k">// SOBRE MÍ</p>
+      <h2 class="d" data-scr data-io>DEL PLANO AL OBJETO</h2>
       <p>Estudio en la ETSIADI de la Universitat Politècnica de València. Me interesa el momento en que una lámina plana se convierte en algo que se sostiene, protege lo que lleva dentro y convence a quien lo coge en la tienda.</p>
       <p>Trabajo entre el troquel, la maqueta y la ficha de producto: forma, material y mercado a la vez.</p>
+      <dl class="facts">
+        <div><dt>ESCUELA</dt><dd>ETSIADI · UPV</dd></div>
+        <div><dt>ENFOQUE</dt><dd>Envase, embalaje y producto</dd></div>
+        <div><dt>HERRAMIENTAS</dt><dd>Troquel, maqueta, ficha de producto</dd></div>
+      </dl>
     </div>
   </section>
 
-  <section class="sec r" id="proyectos" data-label="Nexplit">
-    <div class="card">
-      <p class="kicker">Proyecto · Mercadotecnia y Aspectos Legales</p>
-      <h2>Nexplit, teclado gaming separable.</h2>
-      <p>Un teclado mecánico que se divide en dos mitades para que cada mano encuentre su postura. Desarrollé la ficha de producto: a quién va dirigido, cómo se posiciona frente a los teclados de una pieza y qué aspectos legales hay que cuidar antes de venderlo.</p>
-      <ul class="tags"><li>Producto</li><li>Posicionamiento</li><li>Curso 2026/27</li></ul>
+<style>
+.work{position:relative;height:360svh}
+.stick{position:sticky;top:0;height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:96px max(5vw,20px) 64px;pointer-events:none}
+.stick a,.stick button{pointer-events:auto}
+.w-head{display:flex;justify-content:space-between;align-items:end;gap:20px}
+.w-head h2{font-size:clamp(40px,5vw,72px)}
+#wCount{font-size:12px;color:var(--dim);letter-spacing:.08em}
+.w-info{align-self:end;width:min(340px,100%);margin-bottom:28px}
+.w-info h3{font-size:clamp(40px,4.4vw,64px);margin:0 0 14px}
+.w-info p{margin:0;color:#cfcfca;font-size:13px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:16px 0 0}
+.tags li{font-size:11px;letter-spacing:.05em;border:1px solid #3a3a37;padding:3px 9px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;list-style:none;padding:0;margin:0}
+.tabs button{all:unset;display:block;width:100%;min-height:44px;font-size:12px;letter-spacing:.06em;color:var(--dim);transition:color .3s}
+.tabs button.on{color:var(--ink)}
+.tabs i{display:block;height:2px;background:var(--line);margin-top:10px;position:relative;overflow:hidden}
+.tabs i b{position:absolute;inset:0;background:var(--acc);transform:scaleX(0);transform-origin:left}
+.contact{position:relative;height:230svh}
+.c-in{position:sticky;top:0;height:100svh;display:grid;place-content:center;justify-items:center;text-align:center;padding:96px 20px 80px;opacity:0;transition:opacity .8s;pointer-events:none}
+.c-in.show{opacity:1;pointer-events:auto}
+.c-in h2{font-size:clamp(46px,7.4vw,118px);max-width:11ch}
+.c-in p{color:#d6d6d1;margin:22px 0 0;max-width:42ch}
+.mail{margin-top:30px;font-size:clamp(15px,1.8vw,20px);text-decoration:none;border-bottom:1px solid var(--acc);padding-bottom:4px;letter-spacing:.04em;overflow-wrap:anywhere}
+.links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 26px;margin-top:22px}
+.links a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center;font-size:12px;letter-spacing:.08em}
+.links a::before{content:"› ";color:var(--acc)}
+footer{position:relative;z-index:2;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:22px max(5vw,20px) 70px;font-size:11px;color:var(--dim);letter-spacing:.05em}
+.nogl .c-in{opacity:1}
+@media(max-width:760px){
+  .stick{padding:84px 18px 60px}
+  .w-info{background:rgba(5,5,5,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:16px;border:1px solid var(--line);width:100%;margin-bottom:16px}
+  .w-info h3{font-size:38px}
+  .tabs{gap:8px}.tabs button{font-size:10px}
+}
+</style>
+  <section class="work" id="proyectos" data-n="02 — PROYECTOS">
+    <div class="stick">
+      <div class="w-head"><div><p class="k">// PROYECTOS</p><h2 class="d" data-scr data-io>PROYECTOS</h2></div><span id="wCount">01 / 03</span></div>
+      <div class="w-info" aria-live="polite">
+        <p class="k" id="pSubj"></p>
+        <h3 class="d" id="pTitle"></h3>
+        <p id="pDesc"></p>
+        <ul class="tags" id="pTags"></ul>
+      </div>
+      <ol class="tabs" id="tabs"></ol>
     </div>
   </section>
 
-  <section class="sec" id="envase" data-label="Envase">
-    <div class="card">
-      <p class="kicker">Proyecto · Envase y Embalaje</p>
-      <h2>Un envase que se explica solo.</h2>
-      <p>Envase cilíndrico con etiqueta envolvente y tapa a presión, pensado para apilarse en el lineal y viajar en caja agrupada sin huecos. El trabajo cubre material, cierre, troquel del embalaje secundario y prueba de montaje.</p>
-      <ul class="tags"><li>Envase primario</li><li>Embalaje secundario</li><li>Curso 2026/27</li></ul>
-    </div>
-  </section>
-
-  <section class="sec r" id="proceso" data-label="Proceso">
-    <div class="card">
-      <p class="kicker">Cómo trabajo</p>
-      <h2>Capa a capa.</h2>
-      <ol class="steps">
-        <li><span><strong>Investigar</strong>Usuario, mercado y lo que ya existe en el lineal.</span></li>
-        <li><span><strong>Bocetar</strong>Muchas ideas rápidas en papel antes de abrir el ordenador.</span></li>
-        <li><span><strong>Maquetar</strong>Troquel, cartón y cúter: si no se monta, no sirve.</span></li>
-        <li><span><strong>Probar</strong>Apilar, transportar, abrir y volver a cerrar.</span></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="sec contact" id="contacto" data-label="Contacto">
-    <div class="card">
-      <p class="kicker">Contacto</p>
-      <h2>¿Montamos algo juntos?</h2>
-      <a class="mail" href="mailto:carlos@ejemplo.com">carlos@ejemplo.com</a>
-      <div class="links"><a href="https://www.linkedin.com/">LinkedIn</a><a href="https://www.behance.net/">Behance</a><a href="#inicio" data-go>Volver arriba</a></div>
+  <section class="contact" id="contacto" data-n="03 — CONTACTO">
+    <div class="c-in" id="cIn">
+      <p class="k">// CONTACTO</p>
+      <h2 class="d" data-scr id="cH">¿MONTAMOS ALGO JUNTOS?</h2>
+      <p>Prácticas, proyectos de clase o una idea que necesite forma, material y envase.</p>
+      <a class="mail" href="mailto:carlos@ejemplo.com" data-scr>CARLOS@EJEMPLO.COM</a>
+      <div class="links"><a href="https://www.linkedin.com/" data-scr>LINKEDIN</a><a href="https://www.behance.net/" data-scr>BEHANCE</a><a href="https://www.instagram.com/" data-scr>INSTAGRAM</a></div>
     </div>
   </section>
 </main>
-<footer><span>© 2026 Carlos · Portfolio de clase</span><span>Hecho con Three.js y Lenis</span></footer>
-<span id="probe" style="position:absolute;width:0;height:0;overflow:hidden;color:var(--dot);border-color:var(--cut)"></span>
+<footer><span>© 2026 CARLOS · PORTFOLIO DE CLASE</span><span>THREE.JS · LENIS · WEBGL</span></footer>
 
-<script>setTimeout(()=>document.getElementById('loader').classList.add('off'),4500)</script>
+<script type="x-shader/x-vertex" id="vsM">
+uniform sampler2D tA; uniform sampler2D tB; uniform sampler2D tFlow;
+uniform float uMix; uniform float uScatter; uniform float uTime; uniform float uTile; uniform float uDepth; uniform float uVis;
+uniform vec2 uSize;
+attribute vec2 aUv; attribute vec4 aRnd;
+varying vec3 vCol; varying float vSh; varying vec2 vF;
+mat3 rot(vec3 a, float g){
+  a = normalize(a); float s = sin(g), c = cos(g), o = 1.0 - c;
+  return mat3(o*a.x*a.x + c, o*a.x*a.y + a.z*s, o*a.z*a.x - a.y*s,
+              o*a.x*a.y - a.z*s, o*a.y*a.y + c, o*a.y*a.z + a.x*s,
+              o*a.z*a.x + a.y*s, o*a.y*a.z - a.x*s, o*a.z*a.z + c);
+}
+void main(){
+  vec3 ca = texture2D(tA, aUv).rgb;
+  vec3 cb = texture2D(tB, aUv).rgb;
+  float th = aRnd.x * 0.55 + (1.0 - aUv.y) * 0.25;
+  float m = smoothstep(th, th + 0.2, uMix);
+  vec3 c = mix(ca, cb, m);
+  float l = dot(c, vec3(0.299, 0.587, 0.114));
+  float fl = max(texture2D(tFlow, aUv).r - 0.04, 0.0) * 1.15;
+  float tr = sin(m * 3.14159);
+  float d = clamp(fl * 1.3 + tr * 0.9, 0.0, 1.6);
+  float sc = uScatter * (0.35 + aRnd.x * 0.65);
+  vec3 ax = aRnd.yzw * 2.0 - 1.0 + vec3(0.001);
+  mat3 R = rot(ax, d * 2.4 + sc * 7.0 + uTime * sc * 0.6);
+  float show = smoothstep(0.03, 0.09, l) * uVis;
+  vec3 p = R * (position * vec3(1.0, 1.0, 1.0 + l * 2.5)) * uTile * (0.9 - d * 0.3) * show;
+  vec3 b = vec3((aUv.x - 0.5) * uSize.x, (aUv.y - 0.5) * uSize.y, l * uDepth);
+  b.z += d * (0.5 + aRnd.x * 1.5);
+  b.xy += (aRnd.yz - 0.5) * d * 0.4;
+  b.xy += ax.xy * vec2(10.0, 7.0) * sc;
+  b.z -= (1.5 + aRnd.w * 9.0) * sc;
+  b.y += sin(uTime * 0.6 + aRnd.x * 6.0) * 0.2 * sc;
+  vec3 n = normalize(R * normal);
+  vSh = 0.42 + 0.58 * max(dot(n, normalize(vec3(0.35, 0.5, 1.0))), 0.0);
+  vCol = c * (1.0 + fl * 0.7) + vec3(0.25, 0.05, 0.02) * fl;
+  vF = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(b + p, 1.0);
+}
+</script>
+<script type="x-shader/x-fragment" id="fsM">
+uniform float uBright;
+varying vec3 vCol; varying float vSh; varying vec2 vF;
+void main(){
+  float e = max(abs(vF.x - 0.5), abs(vF.y - 0.5));
+  vec3 c = vCol * vSh * uBright;
+  c *= mix(1.0, 0.4, smoothstep(0.36, 0.5, e));
+  gl_FragColor = vec4(c, 1.0);
+}
+</script>
+<script type="x-shader/x-vertex" id="vsS">
+varying vec2 vUv;
+void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+</script>
+<script type="x-shader/x-fragment" id="fsS">
+uniform sampler2D tMap; uniform float uVel; uniform float uTime; uniform float uFade; uniform float uHover; uniform vec2 uMouse;
+varying vec2 vUv;
+float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec2 uv = vUv;
+  float band = floor(uv.y * 70.0);
+  uv.x += (h(vec2(band, floor(uTime * 24.0))) - 0.5) * min(abs(uVel), 3.0) * 0.03;
+  float dm = distance(vUv, uMouse);
+  float rip = uHover * smoothstep(0.3, 0.0, dm);
+  uv += (vUv - uMouse) * rip * 0.08 * sin(dm * 45.0 - uTime * 7.0);
+  vec2 cell = vec2(96.0, 60.0);
+  uv = mix(uv, (floor(uv * cell) + 0.5) / cell, step(0.5, rip));
+  float s = 0.003 + min(abs(uVel), 3.0) * 0.006 + rip * 0.01;
+  vec3 c = vec3(texture2D(tMap, uv + vec2(s, 0.0)).r, texture2D(tMap, uv).g, texture2D(tMap, uv - vec2(s, 0.0)).b);
+  c *= 0.9 + 0.1 * sin(vUv.y * 420.0);
+  float edge = smoothstep(0.0, 0.012, vUv.x) * smoothstep(1.0, 0.988, vUv.x) * smoothstep(0.0, 0.02, vUv.y) * smoothstep(1.0, 0.98, vUv.y);
+  gl_FragColor = vec4(c * uFade * edge, 1.0);
+}
+</script>
+<script type="x-shader/x-vertex" id="vsP">
+varying vec2 vUv;
+void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
+</script>
+<script type="x-shader/x-fragment" id="fsP">
+uniform sampler2D tDiffuse; uniform float uTime; uniform float uGlitch; uniform float uAber; uniform float uBarrel; uniform vec2 uRes;
+varying vec2 vUv;
+float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec2 c = vUv - 0.5; float r2 = dot(c, c);
+  vec2 uv = 0.5 + c * (1.0 - uBarrel * 0.2 + uBarrel * r2);
+  float row = floor(uv.y * uRes.y / 4.0);
+  float g = step(1.0 - 0.05 * uGlitch, h(vec2(row, floor(uTime * 18.0))));
+  uv.x += (h(vec2(row * 1.3, floor(uTime * 30.0))) - 0.5) * 0.07 * g * min(uGlitch, 1.5);
+  uv.x += sin(uv.y * uRes.y * 0.07 + uTime * 40.0) * 0.0007 * uGlitch;
+  vec2 d = (uv - 0.5) * uAber * (1.0 + r2 * 5.0);
+  vec3 col = vec3(texture2D(tDiffuse, uv + d).r, texture2D(tDiffuse, uv).g, texture2D(tDiffuse, uv - d).b);
+  col.r = max(col.r, texture2D(tDiffuse, uv + vec2(0.0025, 0.0)).r * 0.55);
+  col *= 0.9 + 0.1 * sin(uv.y * uRes.y * 1.5708);
+  col += (h(vUv * uRes + fract(uTime * 7.0)) - 0.5) * 0.07;
+  col *= 1.0 - smoothstep(0.32, 0.95, length(c * vec2(1.0, 1.15))) * 0.85;
+  float m = step(0.0, uv.x) * step(uv.x, 1.0) * step(0.0, uv.y) * step(uv.y, 1.0);
+  gl_FragColor = vec4(col * m, 1.0);
+}
+</script>
+
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","lenis":"https://cdn.jsdelivr.net/npm/lenis@1.3.26/dist/lenis.mjs"}}</script>
+<script>setTimeout(function(){var p=document.getElementById('pre');if(p&&!p.classList.contains('out')&&!window.__booted){p.classList.add('out');document.documentElement.classList.add('nogl');}},9000)</script>
 <script type="module">
 import * as THREE from 'three';
 import Lenis from 'lenis';
 {
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const loader = document.getElementById('loader');
-const secs = [...document.querySelectorAll('main .sec')];
-const fill = document.getElementById('fill'), railLabel = document.getElementById('railLabel');
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const pad = (n, l) => String(n).padStart(l, '0');
+window.__booted = true;
 
-// ---------- Scroll suave ----------
-const lenis = reduce ? null : new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
-const scrollY = () => lenis ? lenis.scroll : window.scrollY;
-for (const a of document.querySelectorAll('[data-go]')) a.addEventListener('click', e => {
-  const t = document.querySelector(a.getAttribute('href')); if (!t) return;
-  e.preventDefault(); lenis ? lenis.scrollTo(t, { duration: 1.6 }) : t.scrollIntoView();
+// ---------- Proyectos (textos de ejemplo: cámbialos por los tuyos) ----------
+const P = [
+  { id: 'nexplit', name: 'NEXPLIT', subj: 'MERCADOTECNIA Y ASPECTOS LEGALES', label: 'TECLADO GAMING SEPARABLE — FICHA DE PRODUCTO', code: 'P-01 / 26-27',
+    desc: 'Teclado gaming que se divide en dos mitades para que cada mano encuentre su postura. Ficha de producto: público, posicionamiento frente a los teclados de una pieza y aspectos legales para venderlo.',
+    tags: ['PRODUCTO', 'MERCADO', '2026/27'], c: ['#0c0322', '#5a1cff'] },
+  { id: 'envase', name: 'ENVASE', subj: 'ENVASE Y EMBALAJE', label: 'ENVASE PRIMARIO + EMBALAJE DE TRANSPORTE', code: 'P-02 / 26-27',
+    desc: 'Envase cilíndrico con etiqueta envolvente y tapa a presión, más el troquel de la caja que agrupa las unidades para viajar sin huecos.',
+    tags: ['ENVASE', 'TROQUEL', '2026/27'], c: ['#1c0800', '#ff5a00'] },
+  { id: 'proceso', name: 'PROCESO', subj: 'CUADERNO DE TALLER', label: 'BOCETOS, MAQUETAS Y PRUEBAS DE MONTAJE', code: 'P-03 / 26-27',
+    desc: 'Lo que pasa antes de la versión final: bocetos rápidos, maquetas de cartón y pruebas de apilado, transporte y apertura.',
+    tags: ['BOCETO', 'MAQUETA', 'PRUEBA'], c: ['#00140d', '#00b36b'] }
+];
+
+// ---------- Texto que se descifra ----------
+const CH = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+/<>=';
+const isAlnum = c => /[\p{L}\p{N}]/u.test(c);
+function scramble(el, dur = 700) {
+  if (!el.dataset.text) { el.dataset.text = el.textContent; el.setAttribute('aria-label', el.textContent); }
+  const fin = el.dataset.text;
+  if (reduce) { el.textContent = fin; return; }
+  const t0 = performance.now(); cancelAnimationFrame(el._r);
+  const step = now => {
+    const p = clamp((now - t0) / dur); let o = '';
+    for (let i = 0; i < fin.length; i++) {
+      const c = fin[i];
+      o += (!isAlnum(c) || p >= (i / fin.length) * .7 + .3) ? c : CH[Math.random() * CH.length | 0];
+    }
+    el.textContent = o; if (p < 1) el._r = requestAnimationFrame(step);
+  };
+  el._r = requestAnimationFrame(step);
+}
+for (const el of $$('[data-scr]')) el.addEventListener('pointerenter', () => scramble(el, 600));
+const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting && booted) { scramble(e.target, 900); io.unobserve(e.target); } }, { threshold: .4 });
+
+// ---------- Scroll ----------
+const lenis = reduce ? null : new Lenis({ lerp: .085, wheelMultiplier: .85 });
+if (lenis) lenis.stop();
+document.documentElement.style.overflow = 'hidden';
+const sy = () => lenis ? lenis.scroll : window.scrollY;
+const goTo = (y, d = 1.8) => lenis ? lenis.scrollTo(y, { duration: d }) : window.scrollTo(0, y);
+for (const a of $$('a[href^="#"]')) a.addEventListener('click', e => {
+  const t = $(a.getAttribute('href')); if (!t) return; e.preventDefault();
+  goTo(t.id === 'contacto' ? t.offsetTop + innerHeight * .9 : t.id === 'inicio' ? 0 : t.offsetTop);
 });
 
-// ---------- Escena ----------
-const stage = document.getElementById('stage');
-let renderer;
-try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
-catch (err) { loader.classList.add('off'); }
-if (renderer) {
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-stage.appendChild(renderer.domElement);
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-scene.add(new THREE.HemisphereLight(0xfff4e0, 0x6b5640, 2.1));
-const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(4, 6, 8); scene.add(sun);
-const group = new THREE.Group(); scene.add(group);
+// ---------- HUD ----------
+const clock = $('#clock'), pct = $('#pct'), sect = $('#sect'), cur = $('#cur'), curTxt = $('#curTxt');
+const tick = () => { clock.textContent = 'VLC ' + new Date().toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour12: false }); };
+tick(); setInterval(tick, 1000);
+let mx = innerWidth / 2, my = innerHeight / 2, cx = mx, cy = my;
+addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; });
+for (const el of $$('a,button')) { el.addEventListener('pointerenter', () => cur.classList.add('on')); el.addEventListener('pointerleave', () => cur.classList.remove('on')); }
 
-const N = 2400, S = 2.4;   // nº de cubitos y lado de la caja
-const rnd = Array.from({ length: N }, () => Math.random());
-const shape = () => ({ p: new Float32Array(N * 3), s: new Float32Array(N), a: new Float32Array(N) });
-
-// 0 y 1: caja plegada / troquel desplegado (misma función, ángulo distinto)
-const faceUV = []; { const g = 20; for (let f = 0; f < 6; f++) for (let i = 0; i < g; i++) for (let j = 0; j < g; j++)
-  faceUV.push([f, (i + .5) / g * S - S / 2, (j + .5) / g * S - S / 2, i === 0 || j === 0 || i === g - 1 || j === g - 1]); }
-function fold(th, out) {
-  const c = Math.cos(th), s = Math.sin(th), c2 = Math.cos(2 * th), s2 = Math.sin(2 * th), k = th / (Math.PI / 2), h = S / 2;
-  for (let n = 0; n < N; n++) {
-    const [f, u, v] = faceUV[n]; let x = u, y = v, z = 0, d;
-    if (f === 1) { d = h - u; x = -h - d * c; z = -d * s; }
-    else if (f === 2) { d = h + u; x = h + d * c; z = -d * s; }
-    else if (f === 3) { d = h + v; y = h + d * c; z = -d * s; x = u; }
-    else if (f === 4) { d = h - v; y = -h - d * c; z = -d * s; x = u; }
-    else if (f === 5) { const e = h + u; x = h + S * c + e * c2; z = -S * s - e * s2; }
-    out[n * 3] = x - (1 - k) * h; out[n * 3 + 1] = y; out[n * 3 + 2] = z + k * h;
-  }
+// ---------- Panel de proyectos ----------
+const tabs = $('#tabs');
+tabs.innerHTML = P.map((p, i) => '<li><button type="button" data-i="' + i + '">' + pad(i + 1, 2) + ' ' + p.name + '<i><b></b></i></button></li>').join('');
+const tabBtns = $$('#tabs button'), tabBars = $$('#tabs b');
+const pTitle = $('#pTitle'), pSubj = $('#pSubj'), pDesc = $('#pDesc'), pTags = $('#pTags'), wCount = $('#wCount');
+let active = -1, spike = 0;
+function setProject(i) {
+  if (i === active) return; active = i; const p = P[i];
+  pTitle.dataset.text = p.name; pTitle.setAttribute('aria-label', p.name); scramble(pTitle, 650);
+  pSubj.textContent = p.subj; pDesc.textContent = p.desc;
+  pTags.innerHTML = p.tags.map(t => '<li>' + t + '</li>').join('');
+  wCount.textContent = pad(i + 1, 2) + ' / ' + pad(P.length, 2);
+  tabBtns.forEach((b, k) => b.classList.toggle('on', k === i));
+  spike = 1;
 }
-const box = shape(), net = shape();
-fold(Math.PI / 2, box.p); fold(0, net.p);
-faceUV.forEach((q, n) => { box.s[n] = net.s[n] = .62; net.a[n] = q[3] ? 1 : 0; });
+setProject(0);
+const work = $('#proyectos'), contact = $('#contacto'), about = $('#sobre-mi'), cIn = $('#cIn'), cH = $('#cH');
+for (const b of tabBtns) b.addEventListener('click', () => {
+  const i = +b.dataset.i; goTo(work.offsetTop + (work.offsetHeight - innerHeight) * (i / (P.length - 1)) * .999, 1.4);
+});
 
-// 2: teclado separable (dos mitades, WASD en magenta)
-const kb = shape(); {
-  let n = 0; const put = (x, y, z, sc, ac) => { if (n >= N) return; kb.p.set([x, y, z], n * 3); kb.s[n] = sc; kb.a[n] = ac; n++; };
-  for (const side of [-1, 1]) {
-    const ang = side * 0.2, ox = side * 1.75, ca = Math.cos(ang), sa = Math.sin(ang);
-    const rot = (x, y, z, sc, ac) => put(ox + x * ca - y * sa, x * sa + y * ca, z, sc, ac);
-    for (let i = 0; i < 34; i++) for (let j = 0; j < 22; j++) rot((i - 16.5) * .088, (j - 10.5) * .088, 0, .55, 0);
-    for (let r = 0; r < 5; r++) for (let k = 0; k < 6; k++) {
-      const wasd = side < 0 && ((r === 3 && k === 2) || (r === 2 && k >= 1 && k <= 3));
-      for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++)
-        rot((k - 2.5) * .45 + (a - 1) * .1, (r - 2) * .34 + (b - 1) * .08 - .05, .16, .6, wasd ? 1 : 0);
+// ---------- Recursos ----------
+function loadImg(src) { return new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; }); }
+function cover(x, img, w, h) { const s = Math.max(w / img.width, h / img.height), iw = img.width * s, ih = img.height * s; x.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih); }
+function mkCanvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; }
+function rr(x, X, Y, W, H, r) { x.beginPath(); x.roundRect(X, Y, W, H, r); }
+function grain(x, w, h, n, a) { for (let i = 0; i < n; i++) { x.fillStyle = 'rgba(255,255,255,' + (Math.random() * a) + ')'; x.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); } }
+
+// Imagen de relleno del retrato: una caja de cartón en isométrica (sube img/retrato.jpg para usar tu foto)
+function drawBox(x, w, h) {
+  x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
+  const cx = w * .5, cy = h * .5, s = w * .32, k = .87;
+  const poly = (pts, c0, c1) => { const g = x.createLinearGradient(pts[0][0], pts[0][1], pts[2][0], pts[2][1]); g.addColorStop(0, c0); g.addColorStop(1, c1); x.fillStyle = g; x.beginPath(); pts.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fill(); };
+  const sh = x.createRadialGradient(cx, cy + s * 1.05, 2, cx, cy + s * 1.05, s * 1.1); sh.addColorStop(0, 'rgba(120,120,120,.35)'); sh.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = sh; x.fillRect(0, 0, w, h);
+  poly([[cx, cy - s], [cx + s * k, cy - s * .5], [cx, cy], [cx - s * k, cy - s * .5]], '#f4efe6', '#b9b2a4');
+  poly([[cx - s * k, cy - s * .5], [cx, cy], [cx, cy + s], [cx - s * k, cy + s * .5]], '#9a9184', '#4f493f');
+  poly([[cx, cy], [cx + s * k, cy - s * .5], [cx + s * k, cy + s * .5], [cx, cy + s]], '#5a544a', '#211e1a');
+  x.strokeStyle = '#ff3b2f'; x.lineWidth = w * .04; x.lineCap = 'butt';
+  x.beginPath(); x.moveTo(cx - s * k * .5, cy - s * .75); x.lineTo(cx + s * k * .5, cy - s * .25); x.lineTo(cx + s * k * .5, cy + s * .75); x.stroke();
+}
+// Imagen final: troquel desplegado en neón (sube img/final.jpg para cambiarla)
+function drawNet(x, w, h) {
+  x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
+  const u = w * .2, ox = w * .5 - u * 1.5, oy = h * .5 - u * 2;
+  const cells = [[1, 0], [1, 1], [0, 1], [2, 1], [1, 2], [1, 3]];
+  for (const [i, j] of cells) { const g = x.createLinearGradient(ox + i * u, oy + j * u, ox + i * u + u, oy + j * u + u); g.addColorStop(0, '#3a3a38'); g.addColorStop(1, '#161615'); x.fillStyle = g; x.fillRect(ox + i * u, oy + j * u, u, u); }
+  x.lineWidth = Math.max(5, w / 50); x.shadowBlur = 12; x.shadowColor = '#ff2d55'; x.strokeStyle = '#ff2d55';
+  for (const [i, j] of cells) x.strokeRect(ox + i * u, oy + j * u, u, u);
+  x.shadowColor = '#38e8ff'; x.strokeStyle = '#38e8ff'; x.setLineDash([u * .14, u * .09]);
+  const L = (a, b, c, d) => { x.beginPath(); x.moveTo(ox + a * u, oy + b * u); x.lineTo(ox + c * u, oy + d * u); x.stroke(); };
+  L(1, 1, 2, 1); L(1, 1, 1, 2); L(2, 1, 2, 2); L(1, 2, 2, 2); L(1, 3, 2, 3);
+  x.setLineDash([]); x.shadowBlur = 0;
+}
+function mosaicCanvas(img, fallback, w, h) {
+  return mkCanvas(w, h, (x) => {
+    if (!img) return fallback(x, w, h);
+    x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
+    x.filter = 'contrast(1.25) saturate(1.1)'; cover(x, img, w, h); x.filter = 'none';
+    const v = x.createRadialGradient(w * .5, h * .45, w * .18, w * .5, h * .5, w * .72); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,1)'); x.fillStyle = v; x.fillRect(0, 0, w, h);
+  });
+}
+const ART = {
+  nexplit(x, w, h) {
+    const half = (hx, hy, ang, wasd) => {
+      x.save(); x.translate(hx, hy); x.rotate(ang);
+      x.fillStyle = '#08080f'; rr(x, -190, -112, 380, 224, 26); x.fill(); x.strokeStyle = 'rgba(255,255,255,.16)'; x.lineWidth = 2; x.stroke();
+      for (let r = 0; r < 4; r++) for (let k = 0; k < 6; k++) {
+        const kx = -166 + k * 56, ky = -88 + r * 46, on = wasd && ((r === 1 && k === 2) || (r === 2 && k >= 1 && k <= 3));
+        x.fillStyle = on ? '#ff3b2f' : '#20202c'; rr(x, kx, ky, 48, 38, 7); x.fill();
+        x.fillStyle = on ? '#ff8f86' : '#2d2d3b'; rr(x, kx + 4, ky + 3, 40, 26, 5); x.fill();
+      }
+      x.restore();
+    };
+    half(w * .3, h * .6, -.12, true); half(w * .72, h * .6, .12, false);
+  },
+  envase(x, w, h) {
+    x.save(); x.translate(w * .1, h * .3); x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 2; const u = 64;
+    for (const [i, j] of [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]]) x.strokeRect(i * u, j * u, u, u);
+    x.setLineDash([7, 6]); x.strokeStyle = 'rgba(255,255,255,.45)'; x.beginPath(); x.moveTo(u, u); x.lineTo(u * 4, u); x.moveTo(u, u * 2); x.lineTo(u * 4, u * 2); x.stroke(); x.restore();
+    const cx = w * .7, top = h * .24, bot = h * .8, rw = 118;
+    const g = x.createLinearGradient(cx - rw, 0, cx + rw, 0); g.addColorStop(0, '#3a1500'); g.addColorStop(.35, '#ffd2a8'); g.addColorStop(.6, '#ff8a2a'); g.addColorStop(1, '#2a0f00');
+    x.fillStyle = g; x.fillRect(cx - rw, top, rw * 2, bot - top); x.beginPath(); x.ellipse(cx, bot, rw, 26, 0, 0, Math.PI); x.fill();
+    x.fillStyle = '#ffe1c4'; x.beginPath(); x.ellipse(cx, top, rw, 26, 0, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = 'rgba(0,0,0,.35)'; x.lineWidth = 3; x.beginPath(); x.ellipse(cx, top, rw * .8, 19, 0, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = 'rgba(8,8,8,.88)'; x.fillRect(cx - rw, h * .43, rw * 2, h * .19);
+    x.fillStyle = '#fff'; x.font = '900 46px Doto, monospace'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ENV-01', cx, h * .525); x.textAlign = 'left';
+  },
+  proceso(x, w, h) {
+    for (let k = 0; k < 6; k++) {
+      const bx = w * .4 + (k % 3) * 176, by = h * .2 + Math.floor(k / 3) * 196;
+      x.fillStyle = 'rgba(0,0,0,.25)'; x.fillRect(bx, by, 156, 176);
+      x.strokeStyle = 'rgba(255,255,255,.8)'; x.lineWidth = 2; x.strokeRect(bx, by, 156, 176);
+      x.beginPath();
+      for (let s = 0; s < 5; s++) { x.moveTo(bx + 14 + Math.random() * 40, by + 18 + Math.random() * 140); x.bezierCurveTo(bx + Math.random() * 156, by + Math.random() * 176, bx + Math.random() * 156, by + Math.random() * 176, bx + 100 + Math.random() * 44, by + 18 + Math.random() * 140); }
+      x.strokeStyle = 'rgba(255,255,255,.5)'; x.lineWidth = 1.5; x.stroke();
     }
   }
+};
+function posterCanvas(p, img) {
+  return mkCanvas(1024, 640, (x, w, h) => {
+    if (img) { cover(x, img, w, h); const g = x.createLinearGradient(0, 0, 0, h * .4); g.addColorStop(0, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+    else { const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, p.c[0]); g.addColorStop(1, p.c[1]); x.fillStyle = g; x.fillRect(0, 0, w, h); ART[p.id](x, w, h); grain(x, w, h, 9000, .07); }
+    x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, h - 62, w, 62);
+    x.fillStyle = '#fff'; x.textBaseline = 'top'; x.font = '900 108px Doto, monospace'; x.fillText(p.name, 42, 34);
+    x.font = '500 17px "JetBrains Mono", monospace'; x.textBaseline = 'middle'; x.fillText(p.label, 42, h - 31);
+    x.textAlign = 'right'; x.fillText(p.code, w - 42, h - 31); x.textAlign = 'left';
+  });
 }
-// 3: envase cilíndrico con etiqueta y tapa
-const can = shape(); {
-  let n = 0; const R = 1.05, H = 2.7;
-  for (let r = 0; r < 38; r++) for (let k = 0; k < 50; k++, n++) {
-    const t = k / 50 * Math.PI * 2, y = (r / 37 - .5) * H;
-    can.p.set([Math.cos(t) * R, y, Math.sin(t) * R], n * 3); can.s[n] = .6; can.a[n] = (r === 12 || r === 25) ? 1 : 0;
+
+// ---------- Preloader ----------
+const BOOT = ['> PLIEGO.SYS v2.6 — arrancando', '> cargando tipografías ........ ok', '> cargando retrato ............ ok', '> generando paneles ........... ok', '> calibrando señal CRT ........ ok', '> montando escena 3D .......... ok'];
+const countEl = $('#count'), bootEl = $('#boot'), barI = $('#barI'), pre = $('#pre');
+let target = 0, shown = 0, booted = false, t0 = performance.now();
+const assets = {};
+const jobs = [
+  document.fonts.ready.then(() => Promise.all([document.fonts.load('900 100px Doto'), document.fonts.load('500 17px "JetBrains Mono"')])).catch(() => {}),
+  loadImg('img/retrato.jpg').then(i => assets.portrait = i),
+  loadImg('img/final.jpg').then(i => assets.final = i),
+  ...P.map(p => loadImg('img/' + p.id + '.jpg').then(i => assets[p.id] = i))
+];
+let done = 0; jobs.forEach(j => j.then(() => { done++; target = done / jobs.length * .85; }));
+const ready = Promise.all(jobs);
+
+// ---------- WebGL ----------
+let renderer = null;
+try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch (e) { renderer = null; }
+if (!renderer) document.documentElement.classList.add('nogl');
+let W = innerWidth, H = innerHeight, mobile = W < 760;
+const DPR = Math.min(devicePixelRatio, 1.75);
+let gl = null;
+
+ready.then(() => {
+  if (renderer) gl = buildScene();
+  target = 1;
+});
+
+function buildScene() {
+  renderer.setPixelRatio(DPR); renderer.setSize(W, H); $('#gl').appendChild(renderer.domElement);
+  const rt = new THREE.WebGLRenderTarget(W * DPR, H * DPR, { samples: 4 });
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x030303);
+  const camera = new THREE.PerspectiveCamera(32, W / H, .1, 100);
+  const camZ = () => mobile ? 15 : 12;
+  camera.position.z = camZ();
+
+  // rejilla de fondo
+  const gv = [];
+  for (let i = -14; i <= 14; i++) gv.push(i * .9, -7.5, 0, i * .9, 7.5, 0);
+  for (let j = -8; j <= 8; j++) gv.push(-12.6, j * .9, 0, 12.6, j * .9, 0);
+  const gridGeo = new THREE.BufferGeometry(); gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(gv, 3));
+  const gridMat = new THREE.LineBasicMaterial({ color: 0x9a9a96, transparent: true, opacity: .16 });
+  const grid = new THREE.LineSegments(gridGeo, gridMat); grid.position.z = -3.5; scene.add(grid);
+
+  // mosaico del retrato
+  const COLS = mobile ? 52 : 72, ROWS = Math.round(COLS * 1.25), NT = COLS * ROWS;
+  const PW = 4.3, PH = PW * 1.25;
+  const tex = c => { const t = new THREE.CanvasTexture(c); t.minFilter = t.magFilter = THREE.LinearFilter; t.generateMipmaps = false; return t; };
+  const texA = tex(mosaicCanvas(assets.portrait, drawBox, COLS * 4, ROWS * 4));
+  const texB = tex(mosaicCanvas(assets.final, drawNet, COLS * 4, ROWS * 4));
+  const fc = document.createElement('canvas'); fc.width = COLS; fc.height = ROWS; const fx = fc.getContext('2d'); fx.fillStyle = '#000'; fx.fillRect(0, 0, COLS, ROWS);
+  const flow = tex(fc);
+  const box = new THREE.BoxGeometry(1, 1, 1);
+  const geo = new THREE.InstancedBufferGeometry();
+  geo.setIndex(box.index); geo.setAttribute('position', box.getAttribute('position')); geo.setAttribute('normal', box.getAttribute('normal')); geo.setAttribute('uv', box.getAttribute('uv'));
+  const aUv = new Float32Array(NT * 2), aRnd = new Float32Array(NT * 4);
+  for (let j = 0, n = 0; j < ROWS; j++) for (let i = 0; i < COLS; i++, n++) {
+    aUv[n * 2] = (i + .5) / COLS; aUv[n * 2 + 1] = (j + .5) / ROWS;
+    for (let q = 0; q < 4; q++) aRnd[n * 4 + q] = Math.random();
   }
-  for (let ring = 1; n < N; ring++) for (let k = 0; k < ring * 6 && n < N; k++, n++) {
-    const t = k / (ring * 6) * Math.PI * 2, rr = Math.min(ring * .1, R);
-    can.p.set([Math.cos(t) * rr, H / 2 + .1, Math.sin(t) * rr], n * 3); can.s[n] = .6;
-  }
-}
-// 4: cuatro capas apiladas (como un palé)
-const stack = shape(); for (let n = 0; n < N; n++) {
-  const L = n % 4, m = n >> 2, i = m % 25, j = Math.floor(m / 25);
-  stack.p.set([(i - 12) * .11, (L - 1.5) * .8, (j - 12) * .11], n * 3); stack.s[n] = .55; stack.a[n] = (L === 2 && (i === 0 || i === 24 || j === 0 || j === 23)) ? 1 : 0;
-}
-// 5: campo ondulado (contacto)
-const field = shape(); for (let n = 0; n < N; n++) {
-  const i = n % 60, j = Math.floor(n / 60);
-  field.p.set([(i - 29.5) * .2, -3.05, (j - 19.5) * .2 - .6], n * 3); field.s[n] = .5; field.a[n] = 0;
-}
-const shapes = [box, net, kb, can, stack, field];
-// pose del grupo por sección: [x escritorio, rotX, rotY, giro automático, escala, y escritorio, y móvil]
-const pose = [[2.9, .45, -.6, 1, .95, .55, 2.3], [2.15, 0, 0, 0, .5, 0, 2.5], [-2.1, -.95, .25, 0, .72, 0, 2.7], [2.3, .15, 0, 1, .9, 0, 2.5], [-2.1, .5, .6, 1, .9, 0, 2.6], [0, .38, 0, 0, 1, 0, 0]];
+  geo.setAttribute('aUv', new THREE.InstancedBufferAttribute(aUv, 2)); geo.setAttribute('aRnd', new THREE.InstancedBufferAttribute(aRnd, 4));
+  geo.instanceCount = NT;
+  const mU = { tA: { value: texA }, tB: { value: texB }, tFlow: { value: flow }, uMix: { value: 0 }, uScatter: { value: 0 }, uTime: { value: 0 }, uTile: { value: PW / COLS }, uDepth: { value: .9 }, uVis: { value: 1 }, uBright: { value: 1 }, uSize: { value: new THREE.Vector2(PW, PH) } };
+  const mosaic = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: mU, vertexShader: $('#vsM').textContent, fragmentShader: $('#fsM').textContent }));
+  mosaic.frustumCulled = false;
+  const mG = new THREE.Group(); mG.add(mosaic); scene.add(mG);
+  const hit = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshBasicMaterial({ visible: false })); hit.position.z = .4; mG.add(hit);
 
-const geo = new THREE.BoxGeometry(.11, .11, .11);
-const mat = new THREE.MeshLambertMaterial();
-const mesh = new THREE.InstancedMesh(geo, mat, N);
-mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-mesh.frustumCulled = false;
-group.add(mesh);
-const ink = new THREE.Color(), cut = new THREE.Color(), tmpC = new THREE.Color();
-function readColors() {
-  const cs = getComputedStyle(document.getElementById('probe'));
-  ink.setStyle(cs.color); cut.setStyle(cs.borderTopColor); lastMix = -1;
-}
-let lastMix = -1; readColors();
-new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+  // tambor de paneles curvos
+  const SW = mobile ? 3.5 : 4.9, SH = SW * .625, RAD = mobile ? 3.8 : 4.8, GAP = .9;
+  const sGeo = new THREE.PlaneGeometry(SW, SH, 48, 30); const sp = sGeo.attributes.position;
+  for (let i = 0; i < sp.count; i++) { const x = sp.getX(i) / (SW / 2), y = sp.getY(i) / (SH / 2); sp.setZ(i, .34 * (1 - x * x) * (1 - .45 * y * y)); }
+  sGeo.computeVertexNormals();
+  const dG = new THREE.Group(); scene.add(dG);
+  const slides = P.map(p => {
+    const m = new THREE.Mesh(sGeo, new THREE.ShaderMaterial({ uniforms: { tMap: { value: tex(posterCanvas(p, assets[p.id])) }, uVel: { value: 0 }, uTime: { value: 0 }, uFade: { value: 1 }, uHover: { value: 0 }, uMouse: { value: new THREE.Vector2(.5, .5) } }, vertexShader: $('#vsS').textContent, fragmentShader: $('#fsS').textContent }));
+    dG.add(m); return m;
+  });
 
-// ---------- Tamaño ----------
-let narrow = false;
-function resize() {
-  const w = innerWidth, h = innerHeight; narrow = w < 760;
-  renderer.setSize(w, h, false); camera.aspect = w / h;
-  camera.position.set(0, 0, narrow ? 16 : 10.5); camera.updateProjectionMatrix();
-}
-const ro = new ResizeObserver(resize); ro.observe(document.body); resize();
+  // post-procesado CRT
+  const postU = { tDiffuse: { value: rt.texture }, uTime: { value: 0 }, uGlitch: { value: 0 }, uAber: { value: .002 }, uBarrel: { value: mobile ? .1 : .16 }, uRes: { value: new THREE.Vector2(W, H) } };
+  const post = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: postU, vertexShader: $('#vsP').textContent, fragmentShader: $('#fsP').textContent, depthTest: false, depthWrite: false }));
+  const postScene = new THREE.Scene(); postScene.add(post); const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
-// ---------- Puntero ----------
-const ptr = { x: 0, y: 0, sx: 0, sy: 0 };
-addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth - .5; ptr.y = e.clientY / innerHeight - .5; });
+  const resize = () => {
+    W = innerWidth; H = innerHeight; mobile = W < 760;
+    renderer.setSize(W, H); rt.setSize(W * DPR, H * DPR); postU.uRes.value.set(W, H);
+    camera.aspect = W / H; camera.position.z = camZ(); camera.updateProjectionMatrix();
+  };
+  addEventListener('resize', resize);
+  return { renderer, rt, scene, camera, postScene, postCam, postU, mU, mG, hit, fx, flow, COLS, ROWS, dG, slides, GAP, RAD, grid, gridMat };
+}
 
 // ---------- Bucle ----------
-const dummy = new THREE.Object3D(), tmpFold = new Float32Array(N * 3);
-const ss = t => t * t * (3 - 2 * t), cl = t => Math.max(0, Math.min(1, t));
-const lerp = (a, b, t) => a + (b - a) * t;
-let gs = 1, gy = 0, spin = 0, rx = pose[0][1], ry = pose[0][2], gx = pose[0][0], first = true, prev = performance.now();
-function progress() {
-  const y = scrollY() + innerHeight * .5; let k = 0;
-  while (k < secs.length - 1 && secs[k + 1].offsetTop + secs[k + 1].offsetHeight * .5 <= y) k++;
-  if (k >= secs.length - 1) return [secs.length - 1, 0];
-  const a = secs[k].offsetTop + secs[k].offsetHeight * .5, b = secs[k + 1].offsetTop + secs[k + 1].offsetHeight * .5;
-  return [k, cl((y - a) / (b - a))];
-}
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+let lastUv = null, rx = 0, ry = 0, mgx = 1.9, mgy = 0, mgs = 1, conShown = false, idle = 0, prev = performance.now();
+const secs = $$('main > section');
 function frame(now) {
+  const time = now / 1000, dt = Math.min(.05, (now - prev) / 1000); prev = now;
   if (lenis) lenis.raf(now);
-  const dt = Math.min(.05, (now - prev) / 1000); prev = now; const time = now / 1000;
-  let [k, f] = progress(); if (scrollY() < 2) { k = 0; f = 0; }
-  const g = cl((f - .12) / .76), A = shapes[k], B = shapes[Math.min(k + 1, 5)];
-  // pose del grupo
-  const pa = pose[k], pb = pose[Math.min(k + 1, 5)], e = ss(g);
-  const spinW = lerp(pa[3], pb[3], e);
-  if (!reduce) spin += dt * .25 * spinW;
-  spin = lerp(spin, Math.round(spin / (Math.PI * 2)) * Math.PI * 2, (1 - spinW) * .06);
-  ptr.sx += (ptr.x - ptr.sx) * .05; ptr.sy += (ptr.y - ptr.sy) * .05;
-  const k2 = first ? 1 : .08;
-  rx = lerp(rx, lerp(pa[1], pb[1], e) + ptr.sy * .25, k2);
-  ry = lerp(ry, lerp(pa[2], pb[2], e) + ptr.sx * .35, k2);
-  gx = lerp(gx, narrow ? 0 : lerp(pa[0], pb[0], e), k2);
-  group.rotation.set(rx, ry + spin, 0);
-  gy = lerp(gy, narrow ? lerp(pa[6], pb[6], e) : lerp(pa[5], pb[5], e), k2);
-  group.position.set(gx, gy, 0);
-  gs = lerp(gs, lerp(pa[4], pb[4], e) * (narrow ? .85 : 1), k2);
-  group.scale.setScalar(gs);
-  // caja ↔ troquel: plegado real por bisagras
-  let PA = A.p, PB = B.p, tFold = -1;
-  if (k === 0) { fold(Math.PI / 2 * (1 - e), tmpFold); PA = PB = tmpFold; tFold = e; }
-  const fieldW = (k === 4 ? e : k === 5 ? 1 : 0);
-  const recolor = Math.abs(lastMix - (k + g)) > .0005; lastMix = k + g;
-  for (let n = 0; n < N; n++) {
-    const t = tFold >= 0 ? tFold : ss(cl((g - rnd[n] * .35) / .65));
-    const i3 = n * 3;
-    let x = lerp(PA[i3], PB[i3], t), y = lerp(PA[i3 + 1], PB[i3 + 1], t), z = lerp(PA[i3 + 2], PB[i3 + 2], t);
-    if (fieldW > 0 && !reduce) y += (Math.sin(x * 1.1 + time * 1.2) * .28 + Math.cos(z * 1.6 + time) * .18) * (k === 5 ? 1 : t);
-    const s = lerp(A.s[n], B.s[n], t), wob = tFold >= 0 ? 0 : Math.sin(t * Math.PI);
-    dummy.position.set(x, y, z);
-    dummy.rotation.set(wob * rnd[n] * 3, wob * (1 - rnd[n]) * 3, 0);
-    dummy.scale.setScalar(s * (1 + wob * .4));
-    dummy.updateMatrix(); mesh.setMatrixAt(n, dummy.matrix);
-    if (recolor) { tmpC.copy(ink).lerp(cut, lerp(A.a[n], B.a[n], t)); mesh.setColorAt(n, tmpC); }
+
+  // preloader
+  if (!booted) {
+    shown = lerp(shown, target, .08); if (target === 1 && shown > .995) shown = 1;
+    const n = Math.round(shown * 100);
+    countEl.textContent = pad(n, 3); barI.style.width = n + '%';
+    bootEl.textContent = BOOT.slice(0, 1 + Math.floor(shown * (BOOT.length - 1) + .01)).join('\n');
+    if (shown === 1 && now - t0 > 1500) {
+      booted = true; pre.classList.add('out'); spike = 2.2;
+      document.documentElement.style.overflow = ''; if (lenis) lenis.start();
+      setTimeout(() => { scramble($('#inicio h1'), 1100); for (const el of $$('[data-io]')) io.observe(el); }, 250);
+    }
   }
-  mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor && recolor) mesh.instanceColor.needsUpdate = true;
-  renderer.render(scene, camera);
-  // barra de pliegue y etiqueta
-  const max = document.documentElement.scrollHeight - innerHeight;
-  fill.style.height = (max > 0 ? cl(scrollY() / max) * 100 : 0) + '%';
-  const label = secs[g > .5 ? Math.min(k + 1, 5) : k].dataset.label; if (railLabel.textContent !== label) railLabel.textContent = label;
-  if (first) { first = false; loader.classList.add('off'); }
+
+  // HUD
+  cx = lerp(cx, mx, .3); cy = lerp(cy, my, .3);
+  cur.style.transform = 'translate(' + cx + 'px,' + cy + 'px)';
+  curTxt.textContent = (mx / innerWidth).toFixed(2) + ' ' + (my / innerHeight).toFixed(2);
+  const y = sy(), vh = innerHeight, max = document.documentElement.scrollHeight - vh;
+  pct.textContent = 'SCROLL ' + pad(Math.round(clamp(max > 0 ? y / max : 0) * 100), 3) + '%';
+  let si = 0; secs.forEach((s, i) => { if (s.offsetTop <= y + vh * .5) si = i; });
+  if (sect.textContent !== secs[si].dataset.n) sect.textContent = secs[si].dataset.n;
+
+  // progreso por tramos
+  const aboutT = ease(clamp(y / Math.max(1, about.offsetTop)));
+  const projIn = ease(clamp((y - (work.offsetTop - vh)) / vh));
+  const drumT = clamp((y - work.offsetTop) / (work.offsetHeight - vh));
+  const conIn = ease(clamp((y - (contact.offsetTop - vh)) / vh));
+  const conHold = clamp((y - contact.offsetTop) / Math.max(1, contact.offsetHeight - vh));
+  const fi = drumT * (P.length - 1);
+  if (projIn > .3 && conIn < .5) setProject(Math.round(fi));
+  tabBars.forEach((b, k) => { b.style.transform = 'scaleX(' + clamp(1 - Math.abs(fi - k)) + ')'; });
+  const showC = conIn > .85 || conHold > 0;
+  if (showC !== conShown) { conShown = showC; cIn.classList.toggle('show', showC); if (showC) scramble(cH, 1000); }
+
+  spike *= .93;
+  if (gl) {
+    const g = gl, vel = lenis ? lenis.velocity : 0;
+    // ratón sobre el mosaico
+    ndc.set(mx / innerWidth * 2 - 1, -(my / innerHeight) * 2 + 1);
+    ray.setFromCamera(ndc, g.camera);
+    const hm = ray.intersectObject(g.hit)[0];
+    const uv = hm && hm.uv ? hm.uv : null;
+    let speed = 0; if (uv && lastUv) speed = Math.hypot(uv.x - lastUv.x, uv.y - lastUv.y); lastUv = uv ? uv.clone() : null;
+    g.fx.globalCompositeOperation = 'source-over'; g.fx.fillStyle = 'rgba(0,0,0,0.07)'; g.fx.fillRect(0, 0, g.COLS, g.ROWS);
+    idle -= dt;
+    const blob = (u, v, a, r) => { const X = u * g.COLS, Y = (1 - v) * g.ROWS, R = g.COLS * r; const gr = g.fx.createRadialGradient(X, Y, 0, X, Y, R); gr.addColorStop(0, 'rgba(255,255,255,' + a + ')'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fx.globalCompositeOperation = 'lighter'; g.fx.fillStyle = gr; g.fx.fillRect(X - R, Y - R, R * 2, R * 2); };
+    if (uv) blob(uv.x, uv.y, Math.min(.85, .16 + speed * 30), .14);
+    if (idle < 0 && !reduce) { idle = 1.6 + Math.random() * 2.5; blob(Math.random(), Math.random(), .5, .08 + Math.random() * .08); }
+    g.flow.needsUpdate = true;
+
+    // pose del mosaico
+    const tx = mobile ? 0 : lerp(lerp(1.9, -2.4, aboutT), 0, conIn);
+    const ty = mobile ? lerp(lerp(1.5, 1.7, aboutT), .3, conIn) : 0;
+    const ts = (mobile ? .72 : 1) * lerp(1, mobile ? 1.35 : 1.5, conIn);
+    mgx = lerp(mgx, tx, .1); mgy = lerp(mgy, ty, .1); mgs = lerp(mgs, ts, .1);
+    rx = lerp(rx, (my / innerHeight - .5) * .3, .06); ry = lerp(ry, (mx / innerWidth - .5) * .45 + lerp(-.25, .3, aboutT) * (1 - conIn), .06);
+    g.mG.position.set(mgx, mgy, 0); g.mG.scale.setScalar(mgs); g.mG.rotation.set(rx, ry, 0);
+    g.mU.uScatter.value = projIn * (1 - conIn);
+    g.mU.uMix.value = ease(clamp(conIn * 1.15 - .1));
+    g.mU.uBright.value = lerp(1, .5, conIn);
+    g.mU.uVis.value = 1 - .65 * projIn * (1 - conIn);
+    g.mU.uTime.value = time;
+
+    // tambor
+    const dVis = projIn > .001 && conIn < .999;
+    g.dG.visible = dVis;
+    if (dVis) {
+      g.dG.position.set(mobile ? 0 : 1.25, (mobile ? .9 : 0) + (1 - projIn) * -8 + conIn * 8, 0);
+      ray.setFromCamera(ndc, g.camera);
+      const hs = ray.intersectObjects(g.slides)[0];
+      g.slides.forEach((m, i) => {
+        const phi = i * g.GAP - drumT * (P.length - 1) * g.GAP;
+        m.position.set(0, -Math.sin(phi) * g.RAD, Math.cos(phi) * g.RAD - g.RAD); m.rotation.x = phi;
+        const u = m.material.uniforms; u.uFade.value = clamp(Math.cos(phi) * 1.7 - .45); u.uTime.value = time; u.uVel.value = vel * .12 + spike * .6;
+        const on = hs && hs.object === m; u.uHover.value = lerp(u.uHover.value, on ? 1 : 0, .08); if (on && hs.uv) u.uMouse.value.lerp(hs.uv, .2);
+      });
+    }
+    g.gridMat.opacity = .16 * (1 - projIn * (1 - conIn)) + .05;
+    g.grid.position.x = -ry * .6;
+
+    g.camera.position.x = lerp(g.camera.position.x, (mx / innerWidth - .5) * .4, .05);
+    g.camera.position.y = lerp(g.camera.position.y, -(my / innerHeight - .5) * .3, .05);
+    g.camera.lookAt(0, 0, 0);
+
+    g.postU.uTime.value = time;
+    g.postU.uGlitch.value = reduce ? 0 : .22 + Math.min(Math.abs(vel) * .05, 1.1) + spike;
+    g.postU.uAber.value = .0018 + Math.min(Math.abs(vel) * .00035, .006) + spike * .003;
+    g.renderer.setRenderTarget(g.rt); g.renderer.render(g.scene, g.camera);
+    g.renderer.setRenderTarget(null); g.renderer.render(g.postScene, g.postCam);
+  }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-}
 }
 </script>
 </body>
